@@ -1,0 +1,172 @@
+﻿@model CheckoutVM
+
+@{
+    ViewBag.Title = "Checkout";
+    decimal total = 0;
+}
+
+<!-- breadcrumb -->
+<div class="container">
+    <div class="bread-crumb flex-w p-l-25 p-r-15 p-t-30 p-lr-0-lg">
+        <a href="index.html" class="stext-109 cl8 hov-cl1 trans-04">
+            Home
+            <i class="fa fa-angle-right m-l-9 m-r-10" aria-hidden="true"></i>
+        </a>
+
+        <a href="product.html" class="stext-109 cl8 hov-cl1 trans-04">
+            Cart
+            <i class="fa fa-angle-right m-l-9 m-r-10" aria-hidden="true"></i>
+        </a>
+
+        <span class="stext-109 cl4">
+            @ViewBag.Title
+        </span>
+    </div>
+</div>
+
+<!-- Checkout Page Start -->
+<div class="container-fluid py-5">
+    <div class="container py-5">
+        <h1 class="mb-4">Hóa đơn</h1>
+        <form method="post" asp-action="PlaceOrder">
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true)
+            <div class="row g-5">
+                <div class="col-md-12 col-lg-6 col-xl-7">
+                    <div class="form-item">
+                        <label asp-for="@Model.Payment.Name" class="form-label my-3"></label>
+                        <input asp-for="@Model.Payment.Name" type="text" class="form-control">
+                        <span asp-validation-for="@Model.Payment.Name" class="text-danger"></span>
+                    </div>
+                    <div class="form-item">
+                        <label asp-for="@Model.Payment.Address" class="form-label my-3"></label>
+                        <input asp-for="@Model.Payment.Address" type="text" class="form-control">
+                        <span asp-validation-for="@Model.Payment.Address" class="text-danger"></span>
+                    </div>
+                    <div class="form-item">
+                        <label asp-for="@Model.Payment.Mobile" class="form-label my-3"></label>
+                        <input asp-for="@Model.Payment.Mobile" type="tel" class="form-control">
+                        <span asp-validation-for="@Model.Payment.Mobile" class="text-danger"></span>
+                    </div>
+                    <div class="form-item">
+                        <label asp-for="@Model.Payment.Email" class="form-label my-3"></label>
+                        <input asp-for="@Model.Payment.Email" type="tel" class="form-control">
+                        <span asp-validation-for="@Model.Payment.Email" class="text-danger"></span>
+                    </div>
+                    @* <div class="form-check my-3">
+                        <input type="checkbox" class="form-check-input" id="Account-1" name="Accounts" value="Accounts">
+                        <label class="form-check-label" for="Account-1">Create an account?</label>
+                    </div> *@
+                    <hr>
+                    @* <div class="form-check my-3">
+                        <input class="form-check-input" type="checkbox" id="Address-1" name="Address" value="Address">
+                        <label class="form-check-label" for="Address-1">Ship đến địa chỉ khác?</label>
+                    </div> *@
+                    <div class="form-item">
+                        <textarea asp-for="@Model.Payment.Note" name="text" class="form-control" spellcheck="false" cols="30" rows="11" placeholder="Note (Tùy chọn thêm)"></textarea>
+                    </div>
+                </div>
+                <div class="col-md-12 col-lg-6 col-xl-5">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Sản phẩm</th>
+                                    <th scope="col">Tên</th>
+                                    <th scope="col">Giá</th>
+                                    <th scope="col">Số lượng</th>
+                                    <th scope="col">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.CartList.Count(); i++)
+                                {
+                                    <tr>
+                                        <th scope="row">
+                                            <div class="d-flex align-items-center mt-2">
+                                                <img src="@Model.CartList[i].Product.ProductImages.FirstOrDefault(i => i.DefaultImage).ImageUrl" class="img-fluid rounded-circle" style="width: 90px; height: 90px;" alt="">
+                                            </div>
+                                        </th>
+                                        <td class="py-5">@Model.CartList[i].Product.ProductName</td>
+                                        <td class="py-5">@Model.CartList[i].Product.Price.ToString("N0").Replace(",", ".")đ</td>
+                                        <td class="py-5">@Model.CartList[i].Quantity</td>
+                                        <td class="py-5">@((Model.CartList[i].Product.Price * (decimal)Model.CartList[i].Quantity).ToString("N0").Replace(",", "."))đ</td>
+                                        @{
+                                            total += Model.CartList[i].Product.Price * (decimal)Model.CartList[i].Quantity;
+                                        }
+                                    </tr>
+                                    <input type="hidden" name="CartList[@i].UserId" value="@Model.CartList[i].UserId" />
+                                    <input type="hidden" name="CartList[@i].ProductId" value="@Model.CartList[i].ProductId" />
+                                    <input type="hidden" name="CartList[@i].Quantity" value="@Model.CartList[i].Quantity" />
+                                }
+                                <tr>
+                                    <th scope="row">
+                                    </th>
+                                    <td class="py-5">
+                                        <p class="mb-0 text-dark py-4">Shipping</p>
+                                    </td>
+                                    <td colspan="3" class="py-5">
+                                        <div class="form-check text-start">
+                                            <input type="radio" class="form-check-input bg-primary border-0" id="Shipping-1" asp-for="Payment.DeliveryMode" value="Free">
+                                            <label class="form-check-label" for="Shipping-1">Free Shipping (Toàn quốc)</label>
+                                        </div>
+                                        <div class="form-check text-start">
+                                            <input type="radio" class="form-check-input bg-primary border-0" id="Shipping-2" asp-for="Payment.DeliveryMode" value="Quick">
+                                            <label class="form-check-label" for="Shipping-2">Hỏa tốc (nội thành Hà Nội): 50.000đ</label>
+                                        </div>
+                                        <div class="form-check text-start">
+                                            <input type="radio" class="form-check-input bg-primary border-0" id="Shipping-3" asp-for="Payment.DeliveryMode" value="Export">
+                                            <label class="form-check-label" for="Shipping-3">Nước Ngoài: 100.000đ</label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">
+                                    </th>
+                                    <td class="py-5">
+                                        <p class="mb-0 text-dark text-uppercase py-3">TOTAL</p>
+                                    </td>
+                                    <td class="py-5"></td>
+                                    <td class="py-5"></td>
+                                    <td class="py-5">
+                                        <div class="py-3 border-bottom border-top">
+                                            <p class="mb-0 text-dark">@total.ToString("N0").Replace(",", ".")đ</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="row g-4 text-center align-items-center justify-content-center border-bottom py-3">
+                        <div class="col-12">
+                            <div class="form-check text-start my-3">
+                                <input type="radio" class="form-check-input bg-primary border-0" id="Transfer-1" asp-for="Payment.PaymentMode" value="VNpay">
+                                <label class="form-check-label" for="Transfer-1">VN Pay</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-4 text-center align-items-center justify-content-center border-bottom py-3">
+                        <div class="col-12">
+                            <div class="form-check text-start my-3">
+                                <input type="radio" class="form-check-input bg-primary border-0" id="Delivery-1" asp-for="Payment.PaymentMode" value="COD">
+                                <label class="form-check-label" for="Delivery-1">Tiền mặt (COD)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-4 text-center align-items-center justify-content-center border-bottom py-3">
+                        <div class="col-12">
+                            <div class="form-check text-start my-3">
+                                <input type="radio" class="form-check-input bg-primary border-0" id="Paypal-1" asp-for="Payment.PaymentMode" value="Paypal">
+                                <label class="form-check-label" for="Paypal-1">Paypal</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-4 text-center align-items-center justify-content-center pt-4">
+                        <button type="submit" class="btn border-secondary py-3 px-4 text-uppercase w-100 text-primary">Place Order</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Checkout Page End -->

@@ -1,0 +1,128 @@
+﻿@model Payment
+
+@{
+    ViewBag.Title = "Chi tiết đơn bán";
+}
+
+@section naviheader {
+    <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="~/adminPageAssets/index3.html" class="nav-link">Trang chủ</a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="#" class="nav-link">@ViewBag.Title</a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="#" class="nav-link">@(Model.PaymentId == 0 ? "Thêm mới" : "Cập nhật")</a>
+        </li>
+    </ul>
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1>@ViewBag.Title</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="#">@ViewBag.Title</a></li>
+                    <li class="breadcrumb-item active">@((Model.PaymentId == 0 ? "Thêm mới" : "Cập nhật") + " " + ViewBag.Title)</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+    <!-- Default box -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">@ViewBag.Title</h3>
+        </div>
+        <div class="card-body">
+            <div class="bs-stepper linear">
+
+                <div class="bs-stepper-content">
+                    <form method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true)
+                        <input asp-for="PaymentId" hidden />
+                        <!-- your steps content here -->
+                        <div id="logins-part" class="content active dstepper-block" role="tabpanel" aria-labelledby="logins-part-trigger">
+                            <div class="form-group">
+                                <label asp-for="Name"></label>
+                                <input asp-for="Name" class="form-control" disabled>
+                            </div>
+                        </div>
+                        <div id="logins-part" class="content active dstepper-block" role="tabpanel" aria-labelledby="logins-part-trigger">
+                            <div class="form-group">
+                                <label asp-for="Address"></label>
+                                <input asp-for="Address" class="form-control" disabled>
+                            </div>
+                        </div>
+                        <div id="logins-part" class="content active dstepper-block" role="tabpanel" aria-labelledby="logins-part-trigger">
+                            <div class="form-group">
+                                <label asp-for="Mobile"></label>
+                                <input asp-for="Mobile" class="form-control" disabled>
+                            </div>
+                        </div>
+                        <div id="logins-part" class="content active dstepper-block" role="tabpanel" aria-labelledby="logins-part-trigger">
+                            <div class="form-group">
+                                <label asp-for="Email"></label>
+                                <input asp-for="Email" class="form-control" disabled>
+                            </div>
+                        </div>
+                        <div id="logins-part" class="content active dstepper-block" role="tabpanel" aria-labelledby="logins-part-trigger">
+                            <div class="form-group">
+                                <label asp-for="Note"></label>
+                                <textarea asp-for="Note" class="form-control" disabled></textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <table class="table table-hover" id="imagesPreview">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">Số order</th>
+                                        <th class="text-center">Mã hàng</th>
+                                        <th class="text-center">Mã khách hàng</th>
+                                        <th class="text-center">Mã hóa đơn</th>
+                                        <th class="text-center">Trạng thái</th>
+                                        <th class="text-center">Hủy đơn</th>
+                                        <th class="text-center">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Orders.ToList())
+                                    {
+                                        <tr>
+                                            <td class="text-center">@item.OrderNo</td>
+                                            <td class="text-center">@item.ProductId</td>
+                                            <td class="text-center">@item.UserId</td>
+                                            <td class="text-center">@item.PaymentId</td>
+                                            <td class="text-center">@item.Status</td>
+                                            <td class="text-center">@item.IsCancel</td>
+                                            <td class="text-center">@((item.Product.Price * (decimal)item.Quantity).ToString("N0").Replace(",", "."))đ</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <a asp-action="Index" class="btn btn-danger">Quay lại</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer">
+        </div>
+        <!-- /.card-footer-->
+    </div>
+    <!-- /.card -->
+</section>
+<!-- /.content -->

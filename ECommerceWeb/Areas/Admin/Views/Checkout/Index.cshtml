@@ -1,0 +1,257 @@
+﻿@model IPagedList<Payment>
+
+@{
+    ViewBag.Title = "Hóa đơn";
+    decimal total = 0;
+}
+
+@section naviheader {
+    <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="~/layout/adminPageAssets/index3.html" class="nav-link">Home</a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="#" class="nav-link">@ViewBag.Title</a>
+        </li>
+    </ul>
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1>@ViewBag.Title</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                    <li class="breadcrumb-item active">@ViewBag.Title</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+    <!-- Default box -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">@ViewBag.Title</h3>
+
+            <div class="card-tools">
+                <a asp-action="Upsert" class="btn btn-primary">Thêm mới</a>
+                <a id="delete-all-btn" class="btn btn-danger">Xóa lựa chọn</a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-6">
+                    @using(Html.BeginForm("Index", "Checkout", FormMethod.Get, new{}))
+                    {
+                        <div class="input-group input-group-sm">
+                            @Html.TextBox("searchText", new {})
+                            <span class="input-group-append">
+                                <button class="btn btn-info btn-flat" type="submit">Tìm kiếm</button>
+                            </span>
+                        </div>
+                    }
+                </div>
+            </div>
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>
+                            <input type="checkbox" id="select-all-cbox" />
+                        </th>
+                        <th class="text-center">STT</th>
+                        <th class="text-center">Tên người nhận</th>
+                        <th class="text-center">Địa chỉ</th>
+                        <th class="text-center">Số điện thoại</th>
+                        <th class="text-center">Email</th>
+                        <th class="text-center">Hình thức thanh toán</th>
+                        <th class="text-center">Hình thức vận chuyển</th>
+                        <th class="text-center">Tổng tiền</th>
+                        <th class="text-center"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr id="trow-@item.PaymentId">
+                                <td>
+                                    <input type="checkbox" class="select-input" value="@item.PaymentId" />
+                                </td>
+                                <td class="text-center">@item.PaymentId</td>
+                                <td class="text-center">@item.Name</td>
+                                <td class="text-center">@item.Address</td>
+                                <td class="text-center">@item.Mobile</td>
+                                <td class="text-center">@item.Email</td>
+                                @{
+                                    total = 0;
+                                    foreach (var order in item.Orders)
+                                    {
+                                        total += (decimal)order.Quantity * order.Product.Price;
+                                    }
+                                }
+                                <td class="text-center">
+                                    @{
+                                        string paymentMode = "";
+                                        switch (item.PaymentMode)
+                                        {
+                                            case "COD":
+                                                paymentMode = "Thanh toán khi nhận hàng";
+                                                break;
+                                            case "VNpay":
+                                                paymentMode = "Thanh toán bằng VNpay";
+                                                break;
+                                            case "Paypal":
+                                                paymentMode = "Thanh toán Paypal";
+                                                break;
+                                            default:
+                                                break;
+                                        }
+                                    }
+                                    @paymentMode
+                                </td>
+                                <td class="text-center">
+                                    @{
+                                        string deliveryMode = "";
+                                        switch (item.DeliveryMode)
+                                        {
+                                            case "Free":
+                                                deliveryMode = "Nhanh";
+                                                break;
+                                            case "Quick":
+                                                total += 50000;
+                                                deliveryMode = "Hỏa tốc";
+                                                break;
+                                            case "Export":
+                                                total += 100000;
+                                                deliveryMode = "Nước ngoài";
+                                                break;
+                                            default:
+                                                break;
+                                        }
+                                    }
+                                    @deliveryMode
+                                </td>
+                                <td class="text-center">@total.ToString("N0").Replace(",", ".")đ</td>
+                                <td class="text-center">
+                                    <a asp-area="Admin" asp-controller="Checkout" asp-action="Details" asp-route-id="@item.PaymentId" class="btn btn-primary">
+                                        <i class="bi bi-pencil-square"></i> Chi tiết đơn hàng
+                                    </a>
+                                    <a asp-action="Index" data-id="@item.PaymentId" class="btn btn-danger my-btn-delete">
+                                        <i class="bi bi-trash"></i> Hủy đơn hàng
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4">Không có bản ghi nào</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="row mt-4">
+                <div class="col-12" style="text-align:center">
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, pageSize = 10 }), 
+                    new PagedListRenderOptions(){
+                        UlElementClasses = new[] { "pagination", "justify-content-center" },
+                        LiElementClasses = new string[] { "page-item" },
+                        PageClasses = new string[] { "page-link" }
+                    })
+                </div>
+            </div>
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer">
+        </div>
+        <!-- /.card-footer-->
+    </div>
+    <!-- /.card -->
+</section>
+<!-- /.content -->
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            $("body").on("click", "#delete-all-btn", function(e) {
+                e.preventDefault();
+                var str = "";
+                var checkboxs = $(this).parents(".card").find("tr td input:checkbox");
+                var i = 0;
+                checkboxs.each(function() {
+                    if (this.checked) {
+                        checkboxs.attr("selected", "checked");
+                        if (i === 0) {
+                            str += $(this).val();
+                        } else {
+                            str += ", " + $(this).val();
+                        }
+                        i++;
+                    } else {
+                        checkboxs.attr("selected", "");
+                    }
+                });
+                if (str.length > 0) {
+                    var conf = confirm("Bạn có muốn xóa bản ghi này không");
+                    if (conf === true) {
+                        $.ajax({
+                            url: "/Admin/Checkout/DeleteAll",
+                            type: "POST",
+                            data: {ids : str },
+                            success: function(rs) {
+                                if (rs.success) {
+                                    location.reload();
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            $("body").on("change", "#select-all-cbox", function() {
+                var checkStatus = this.checked;
+                var checkboxs = $(this).parents(".card-body").find("tr td input:checkbox");
+                checkboxs.each(function() {
+                    this.checked = checkStatus;
+                    if (this.checked) {
+                        checkboxs.attr("selected", "checked");
+                    } else {
+                        checkboxs.attr("selected", "");
+                    }
+                });
+            });
+
+            $("body").on("click", ".my-btn-delete", function () {
+                var id = $(this).data("id");
+                var conf = confirm("Bạn muốn xóa bản ghi này không");
+                if (conf == true) {
+                    $.ajax({
+                        url: "/Admin/Checkout/Delete",
+                        type: "POST",
+                        data: { id: id },
+                        success: function(rs) {
+                            if (rs.success) {
+                                $("#trow-" + id).remove();
+                            }
+                            else {
+                                alert("Xóa không thành công");
+                            }
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}
